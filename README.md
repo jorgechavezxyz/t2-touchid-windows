@@ -32,6 +32,10 @@ On this machine the device-level SKS state (user `0xFFFFFFFF`) stays at **0x15**
 
 Full details, measurements and the reasoning are in the notebook, [docs/LAB-NOTEBOOK.md](docs/LAB-NOTEBOOK.md). Sections 43–60 cover the persistence investigation.
 
+## Related research
+
+Other T2 findings from Windows (Touch Bar without Test Mode, keyboard backlight, trackpad pressure and haptics, SMC and power) are in **[t2-mac-research](https://github.com/jorgechavezxyz/t2-mac-research)**.
+
 ## Layout
 
 | Path | What |
