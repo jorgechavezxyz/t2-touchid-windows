@@ -1,0 +1,72 @@
+; SPDX-License-Identifier: GPL-2.0-only
+; T2SepTransport - step 4a read-only transport for the Apple T2 SEP mailbox (PCI 106B:1802)
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+CatalogFile = T2SepTransport.cat
+DriverVer   = 12/12/2026,0.5.2.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles]
+T2SepTransport.sys = 1
+
+[Manufacturer]
+%ProviderName% = Models,NTamd64.10.0...16299
+
+[Models.NTamd64.10.0...16299]
+%DeviceDesc% = SepTx_Install, PCI\VEN_106B&DEV_1802
+
+[SepTx_Install.NT]
+CopyFiles = SepTx_Files
+
+[SepTx_Files]
+T2SepTransport.sys
+
+[SepTx_Install.NT.HW]
+AddReg = SepTx_Security, SepTx_Params
+
+[SepTx_Security]
+; SYSTEM and Administrators only (device object and \\.\T2SepTransport)
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[SepTx_Params]
+; 0 = map BAR and read status only. 1 = at every start: NOP, register AKS OOL,
+; pin until reboot, negotiate capabilities, serve the read-only IOCTL allow-list.
+HKR,,EnableTransport,0x00010001,0
+; 1 = also register ACM OOL (endpoint 10) and allow the ONE-SHOT identity-create IOCTL.
+HKR,,EnableProvision,0x00010001,0
+; 1 = allow the step-4d reload check (load saved keybag, read UUID, unload). No durable change.
+HKR,,EnableReload,0x00010001,0
+; 1 = allow the step-4e activation (unlock) of the Windows identity. Once per boot.
+HKR,,EnableActivate,0x00010001,0
+HKR,,EnableProbe,0x00010001,0
+
+[SepTx_Install.NT.Services]
+AddService = T2SepTransport, 0x00000002, SepTx_Service
+
+[SepTx_Service]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\T2SepTransport.sys
+
+[SepTx_Install.NT.Wdf]
+KmdfService = T2SepTransport, SepTx_Wdf
+
+[SepTx_Wdf]
+KmdfLibraryVersion = $KMDFVERSION$
+
+[Strings]
+ProviderName = "OpenBootCamp (experimental)"
+DiskName     = "T2SepTransport install disk"
+DeviceDesc   = "Apple T2 SEP mailbox (transport, step 4e-3)"
+ServiceDesc  = "T2 SEP transport"

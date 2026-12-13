@@ -1,0 +1,77 @@
+; SPDX-License-Identifier: GPL-2.0-only
+; T2SepProbe - stage 3a passive probe for the Apple T2 SEP mailbox (PCI 106B:1802)
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+CatalogFile = T2SepProbe.cat
+DriverVer   = 12/11/2026,0.3.5.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[SourceDisksFiles]
+T2SepProbe.sys = 1
+
+[Manufacturer]
+%ProviderName% = Models,NTamd64.10.0...16299
+
+[Models.NTamd64.10.0...16299]
+%DeviceDesc% = SepProbe_Install, PCI\VEN_106B&DEV_1802
+
+[SepProbe_Install.NT]
+CopyFiles = SepProbe_Files
+
+[SepProbe_Files]
+T2SepProbe.sys
+
+[SepProbe_Install.NT.HW]
+AddReg = SepProbe_Security, SepProbe_Params
+
+[SepProbe_Security]
+; SYSTEM and Administrators only
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[SepProbe_Params]
+; Stage 3b gate: 0 = passive only. Set to 1 deliberately, then restart the device.
+HKR,,EnableNop,0x00010001,0
+; Stage 3c gate: 1 = NOP then register 16 KiB OOL buffers. IRREVERSIBLE until reboot.
+HKR,,EnableOol,0x00010001,0
+; Stage 3d gate: 1 = NOP + OOL + one read-only AKS GET_CAPABILITIES.
+HKR,,EnableAks,0x00010001,0
+; Stage 3e gate: 1 = 3d plus ACM OOL registration and one transient context create+delete.
+HKR,,EnableAcm,0x00010001,0
+
+
+[SepProbe_Install.NT.Services]
+AddService = T2SepProbe, 0x00000002, SepProbe_Service
+
+[SepProbe_Service]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\T2SepProbe.sys
+
+[SepProbe_Install.NT.Wdf]
+KmdfService = T2SepProbe, SepProbe_Wdf
+
+[SepProbe_Wdf]
+KmdfLibraryVersion = $KMDFVERSION$
+
+[Strings]
+ProviderName = "OpenBootCamp (experimental)"
+DiskName     = "T2SepProbe install disk"
+DeviceDesc   = "Apple T2 SEP mailbox (probe, stages 3a-3e)"
+ServiceDesc  = "T2 SEP passive probe"
+
+
+
+
+
+

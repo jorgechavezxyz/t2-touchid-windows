@@ -1,0 +1,14 @@
+bin/
+obj/
+x64/
+*.exe
+*.obj
+*.pdb
+*.sys
+*.cat
+*.cer
+*.pfx
+*.log
+*.dpapi
+*.staged
+*.kb
