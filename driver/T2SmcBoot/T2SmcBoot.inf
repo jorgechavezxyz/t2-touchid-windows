@@ -1,0 +1,52 @@
+; SPDX-License-Identifier: GPL-2.0-only
+; T2 SEP boot-state publisher (sends only when asked). Removing it returns the device to Apple's placeholder.
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Provider%
+CatalogFile = T2SmcBoot.cat
+DriverVer   = 12/21/2026,0.2.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %Disk%
+
+[SourceDisksFiles]
+T2SmcBoot.sys = 1
+
+[Manufacturer]
+%Provider% = Models,NTamd64.10.0...16299
+
+[Models.NTamd64.10.0...16299]
+%Device% = Install, ACPI\VEN_APP&DEV_0001, ACPI\APP0001
+
+[Install.NT]
+CopyFiles = Files
+
+[Files]
+T2SmcBoot.sys
+
+[Install.NT.Services]
+AddService = T2SmcBoot, 0x00000002, Service
+
+[Service]
+DisplayName   = %Device%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\T2SmcBoot.sys
+
+[Install.NT.Wdf]
+KmdfService = T2SmcBoot, WdfSection
+
+[WdfSection]
+KmdfLibraryVersion = 1.31
+
+[Strings]
+Provider = "OpenBootCamp (experimental)"
+Disk     = "T2 boot-state publisher"
+Device   = "Apple SMC (T2 boot-state publisher)"
