@@ -42,6 +42,8 @@ Other T2 findings from Windows (Touch Bar without Test Mode, keyboard backlight,
 |---|---|
 | `driver/T2SepTransport/` | KMDF driver: SEP mailbox, AKS/ACM transport, a fixed allow-list, one-shot provisioning, reload, activate/release and probe paths behind registry gates (all off by default) |
 | `driver/T2SepProbe/` | Earlier read-only mailbox probe driver (stage 3) |
+| `driver/T2SmcBoot/` | KMDF driver: publishes the SEP boot state through the SMC, once per boot and only on request ([notes](docs/research/smc-boot-state.md)) |
+| `tools/smcboot/` | Client for `T2SmcBoot`: dry run by default, `--send` to publish |
 | `tools/t2sepctl/` | C client for the driver (`info`, `caps`, `primary`, `state`, `config`, `provision`, `reload`, `activate`, `probe`) |
 | `tools/T2TouchIdTool/` | C# (.NET 4.8) BiometricKit/BridgeXPC tool (`inventory`, `enroll`, `save`, `save-resume`, `status`, `services`, `probe-master`, `match`, `unlock`) |
 | `scripts/` | The exact PowerShell step scripts used for each experiment (`runNN.ps1`, `stageNN-install.ps1`), plus `install-bootunlock.ps1` / `remove-bootunlock.ps1` |
@@ -52,6 +54,7 @@ Other T2 findings from Windows (Touch Bar without Test Mode, keyboard backlight,
 ## Building
 
 - **Driver:** Visual Studio 2022 + WDK 10.0.26100, `msbuild driver\T2SepTransport\T2SepTransport.vcxproj /p:Configuration=Release /p:Platform=x64`. Sign the `.sys` and `.cat` with **your own** test certificate. Requires test signing.
+- **T2SmcBoot and smcboot:** `driver\T2SmcBoot\build.cmd <output folder>`. Sign it the same way.
 - **t2sepctl:** `cl /W4 /WX /O2 /D_CRT_SECURE_NO_WARNINGS t2sepctl.c bcrypt.lib crypt32.lib advapi32.lib` from a VS x64 prompt.
 - **T2TouchIdTool:** `tools\T2TouchIdTool\build.cmd` (inbox .NET Framework 4 `csc`).
 
@@ -73,5 +76,6 @@ State is kept in `C:\ProgramData\OpenBootCamp\TouchID` (ACL: SYSTEM + Administra
 ## Credits and license
 
 - Protocol knowledge comes from [macintog/t2touch](https://github.com/macintog/t2touch) and [macintog/t2-platform-research](https://github.com/macintog/t2-platform-research). Their code was **re-implemented, not copied**.
+- `driver/T2SmcBoot` is the exception: it is **ported** from t2touch's patched Linux `applesmc` (GPL-2.0-only), via [nichols2124/TouchID-Linux](https://github.com/nichols2124/TouchID-Linux). Its copyright notices are in the source.
 - Facts (not code) were cross-checked against KaiT2en (GPL-3.0-or-later) and [Osaul4ik/apple-t2-touchid-windows](https://github.com/Osaul4ik/apple-t2-touchid-windows).
 - Licensed **GPL-2.0-only** (see `LICENSE`). Not affiliated with Apple or Microsoft.
